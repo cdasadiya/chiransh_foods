@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import usePageMeta from "@/hooks/usePageMeta";
+import { LocaleLink, useLocalizedSeo } from "@/lib/locale";
+import FoodImage from "@/components/FoodImage";
 import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
 import VegMark from "@/components/VegMark";
@@ -12,17 +13,13 @@ const IMG =
 
 export default function About() {
   const { t } = useTranslation();
-  usePageMeta({
-    title: "About Us — Chiransh Foods | Our Gujarati Food Story",
-    description:
-      "Chiransh Foods is a home-grown, 100% vegetarian Gujarati food brand from Gujarat, India — bringing the authentic flavours of Gujarat's street-food culture to your table.",
-  });
+  usePageMeta(useLocalizedSeo("/about"));
 
   return (
     <>
       <header className="relative overflow-hidden bg-leaf" data-testid="about-header">
         <div
-          className="pattern-dots-light absolute inset-0 opacity-60"
+          className="pattern-dots-light pointer-events-none absolute inset-0 opacity-60"
           aria-hidden="true"
         />
         <span
@@ -70,11 +67,10 @@ export default function About() {
             className="pattern-dots absolute -right-4 -top-6 h-full w-full rounded-3xl sm:-right-6"
             aria-hidden="true"
           />
-          <img
+          <FoodImage
             src={`${IMG}/f60e06ce5df687c2b2b455940b778d6a054b268564dceae3fc75de82cc31877d.webp`}
-            alt="A Gujarati vegetarian food spread on a wooden table"
-            loading="lazy"
-            decoding="async"
+            alt={t("about.image_spread")}
+            sizes="(max-width: 1024px) 100vw, 640px"
             className="relative aspect-[4/3] w-full rounded-3xl object-cover shadow-lift"
           />
         </Reveal>
@@ -102,10 +98,10 @@ export default function About() {
                     <v.Icon className="h-5 w-5" />
                   </span>
                   <h3 className="mt-5 font-serif text-xl font-semibold text-leaf">
-                    {t(`values.${v.slug}_title`, v.title)}
+                    {t(`values.${v.slug}.title`, v.title)}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-stone-600">
-                    {t(`values.${v.slug}_text`, v.text)}
+                    {t(`values.${v.slug}.text`, v.text)}
                   </p>
                 </div>
               </Reveal>
@@ -119,7 +115,7 @@ export default function About() {
           <Reveal className="order-2 lg:order-1">
             <img
               src={`${IMG}/384a05646bbcef1e73af0433ab6e9d7d2e31ab9757a30e99bd75df1fc4db15c2.webp`}
-              alt="A flat-lay of Indian spices — turmeric, chilies and coriander seeds"
+              alt={t("about.image_spices")}
               loading="lazy"
               decoding="async"
               className="aspect-[4/3] w-full rounded-3xl object-cover shadow-lift"
@@ -144,14 +140,14 @@ export default function About() {
                 <span className="inline-flex items-center gap-2 rounded-full border border-leaf/15 bg-ivory px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.2em] text-leaf">
                   <VegMark className="h-3.5 w-3.5" /> {t("about.veg_100", "100% Vegetarian")}
                 </span>
-                <Link
+                <LocaleLink
                   to="/menu"
                   data-testid="about-explore-menu-btn"
                   className="group inline-flex items-center gap-2 rounded-full bg-leaf px-6 py-3 font-display text-sm font-semibold text-cream transition-colors hover:bg-forest"
                 >
                   {t("about.explore_menu", "Explore the menu")}
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </Link>
+                </LocaleLink>
               </div>
             </Reveal>
           </div>

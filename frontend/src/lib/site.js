@@ -19,15 +19,27 @@ export function absUrl(u) {
   }
 }
 
+export const BULK_CATEGORY = "Family & Bulk Orders";
+
 export const MENU_CATEGORIES = [
   "Sev Usal (Regular)",
   "Tuvar Totha (Regular)",
   "Combos (Regular)",
   "Jain & Swaminarayan",
   "Family & Party Packs (Regular)",
+  BULK_CATEGORY,
   "Extras (Regular)",
   "Beverages"
 ];
+
+export const INSTRUCTION_CATEGORIES = [
+  "Family & Party Packs (Regular)",
+  BULK_CATEGORY,
+];
+
+export function showsBulkInstructions(category) {
+  return INSTRUCTION_CATEGORIES.includes(category);
+}
 
 export const CATEGORY_NOTES = {
   "Sev Usal (Regular)": "Our signature Baroda-style street food legend.",
@@ -35,33 +47,55 @@ export const CATEGORY_NOTES = {
   "Combos (Regular)": "The best of both worlds on a single plate.",
   "Jain & Swaminarayan": "Separate recipes made with strict adherence to Jain and Swaminarayan rules (no onion, no garlic, no root veg).",
   "Family & Party Packs (Regular)": "Larger packs for home and gatherings.",
+  [BULK_CATEGORY]: "Advance orders for 5 to 200 persons. Book by call or WhatsApp.",
   "Extras (Regular)": "Add-ons and sides to complete your meal.",
   "Beverages": "Refreshing drinks to pair with spicy flavors."
 };
 
 export const FALLBACK_SETTINGS = {
   key: "site",
-  contact: { phone: null, whatsapp: null, email: null },
+  contact: {
+    phone: "+919106354619",
+    phone_display: "+91 91063 54619",
+    whatsapp: "919106354619",
+    email: "chiranshfoods@gmail.com",
+  },
   location: {
-    state: "Gujarat, India",
-    city: null,
+    state: "Gujarat",
+    country: "India",
+    city: "Ahmedabad",
     locality: null,
-    service_area: "Gujarat, India",
+    service_area: "Ahmedabad, Gujarat, India",
+    areas: [
+      "New Ranip",
+      "Ranip",
+      "Nirnay Nagar",
+      "Chandlodiya",
+      "Chandkheda",
+      "Vandemataram",
+      "New Vadaj",
+      "Jagat Pur",
+      "Godrej Garden City",
+      "Charodi",
+    ],
     address_public: null,
     maps_url: null,
-    pickup_available: null,
+    pickup_available: true,
     delivery_available: null,
     delivery_partners: [],
   },
   business_hours: {
-    monday: null,
-    tuesday: null,
-    wednesday: null,
-    thursday: null,
-    friday: null,
-    saturday: null,
-    sunday: null,
-    note: "Business hours will be announced soon. Please contact us for current availability.",
+    monday: "10:00 AM – 11:00 PM",
+    tuesday: "10:00 AM – 11:00 PM",
+    wednesday: "10:00 AM – 11:00 PM",
+    thursday: "10:00 AM – 11:00 PM",
+    friday: "10:00 AM – 11:00 PM",
+    saturday: "10:00 AM – 11:00 PM",
+    sunday: "10:00 AM – 11:00 PM",
+    opens: "10:00",
+    closes: "23:00",
+    timezone: "Asia/Kolkata",
+    note: "Open daily, 10:00 AM to 11:00 PM IST. For any other plan, email chiranshfoods@gmail.com, or call or WhatsApp +91 91063 54619.",
   },
   ordering: {
     mode: "contact",
@@ -78,7 +112,8 @@ export const FALLBACK_SETTINGS = {
     google_search_console: null,
     meta_pixel_id: null,
   },
-  domain: { canonical_base: null },
+  domain: { canonical_base: "https://chiransh-foods.onrender.com" },
+  fssai: { license: "20726038003778" },
 };
 
 const IMG = "/images";
@@ -91,8 +126,8 @@ export const FALLBACK_PRODUCTS = [
     "category": "Sev Usal (Regular)",
     "description": "Spicy Baroda-style usal topped with crunchy sev. Made in our home kitchen in Ahmedabad. Regular recipe. For a no-onion, no-garlic version, see Jain & Swaminarayan.",
     "short_description": "Vadodara's beloved street-food legend — slow-simmered spiced usal crowned with a generous heap of crunchy sev.",
-    "image": `${IMG}/sev_usal_with_chutney.png`,
-    "price": null,
+    "image": `${IMG}/sev_usal_with_chutney.webp`,
+    "price": 100,
     "availability": "available",
     "vegetarian": true,
     "featured": true,
@@ -110,8 +145,8 @@ export const FALLBACK_PRODUCTS = [
     "category": "Sev Usal (Regular)",
     "description": "Baroda-style sev usal served with soft pav, onion and lemon. Regular recipe. Pick your spice level.",
     "short_description": "Baroda-style sev usal served with soft pav, onion and lemon.",
-    "image": `${IMG}/sev_usal_with_chutney.png`,
-    "price": null,
+    "image": `${IMG}/sev_usal_with_chutney.webp`,
+    "price": 100,
     "availability": "available",
     "vegetarian": true,
     "featured": true,
@@ -129,8 +164,8 @@ export const FALLBACK_PRODUCTS = [
     "category": "Sev Usal (Regular)",
     "description": "Sev usal packed to take home, with the sev packed separately so it stays crunchy. Pav, onion-coriander and lemon on the side. Regular recipe. Pick your spice level.",
     "short_description": "Sev usal packed to take home, with the sev packed separately so it stays crunchy.",
-    "image": `${IMG}/sev_usal_with_chutney.png`,
-    "price": null,
+    "image": `${IMG}/sev_usal_with_chutney.webp`,
+    "price": 100,
     "availability": "available",
     "vegetarian": true,
     "featured": false,
@@ -148,8 +183,8 @@ export const FALLBACK_PRODUCTS = [
     "category": "Tuvar Totha (Regular)",
     "description": "Gujarati tuvar totha: dried tuvar cooked in a spicy masala gravy. Made in our home kitchen in Ahmedabad. Regular recipe. For a no-onion, no-garlic version, see Jain & Swaminarayan.",
     "short_description": "A rustic, heartwarming Gujarati street-style tuvar preparation — bold flavour, homestyle comfort.",
-    "image": `${IMG}/tuvar_totha_with_chutney.png`,
-    "price": null,
+    "image": `${IMG}/tuvar_totha_with_chutney.webp`,
+    "price": 120,
     "availability": "available",
     "vegetarian": true,
     "featured": true,
@@ -167,8 +202,8 @@ export const FALLBACK_PRODUCTS = [
     "category": "Tuvar Totha (Regular)",
     "description": "Spicy Gujarati tuvar totha served with soft pav, onion and lemon. Regular recipe. Pick your spice level.",
     "short_description": "Spicy Gujarati tuvar totha served with soft pav, onion and lemon.",
-    "image": `${IMG}/tuvar_totha_with_chutney.png`,
-    "price": null,
+    "image": `${IMG}/tuvar_totha_with_chutney.webp`,
+    "price": 140,
     "availability": "available",
     "vegetarian": true,
     "featured": true,
@@ -186,8 +221,8 @@ export const FALLBACK_PRODUCTS = [
     "category": "Combos (Regular)",
     "description": "Sev usal and tuvar totha on one plate, with pav, onion and lemon. Serves 1. Regular recipe. Pick your spice level.",
     "short_description": "Sev usal and tuvar totha on one plate, with pav, onion and lemon.",
-    "image": `${IMG}/combo_plate_with_chutney.png`,
-    "price": null,
+    "image": `${IMG}/combo_plate_with_chutney.webp`,
+    "price": 220,
     "availability": "available",
     "vegetarian": true,
     "featured": false,
@@ -205,8 +240,8 @@ export const FALLBACK_PRODUCTS = [
     "category": "Jain & Swaminarayan",
     "description": "Baroda-style sev usal made Jain style: no onion, no garlic and no root vegetables. Topped with crunchy sev, with lemon on the side. Served without pav. Pick your spice level.",
     "short_description": "Baroda-style sev usal made Jain style: no onion, no garlic and no root vegetables.",
-    "image": `${IMG}/jain_sev_usal.png`,
-    "price": null,
+    "image": `${IMG}/jain_sev_usal.webp`,
+    "price": 120,
     "availability": "available",
     "vegetarian": true,
     "featured": false,
@@ -224,8 +259,8 @@ export const FALLBACK_PRODUCTS = [
     "category": "Jain & Swaminarayan",
     "description": "Gujarati tuvar totha made Jain style: no onion, no garlic and no root vegetables, in a spicy masala gravy. Served without pav. Pick your spice level.",
     "short_description": "Gujarati tuvar totha made Jain style: no onion, no garlic and no root vegetables.",
-    "image": `${IMG}/jain_tuvar_totha.png`,
-    "price": null,
+    "image": `${IMG}/jain_tuvar_totha.webp`,
+    "price": 140,
     "availability": "available",
     "vegetarian": true,
     "featured": false,
@@ -243,8 +278,8 @@ export const FALLBACK_PRODUCTS = [
     "category": "Jain & Swaminarayan",
     "description": "Baroda-style sev usal made Swaminarayan style: no onion and no garlic. Topped with crunchy sev, with lemon on the side. Served without pav. Pick your spice level.",
     "short_description": "Baroda-style sev usal made Swaminarayan style: no onion and no garlic.",
-    "image": `${IMG}/jain_sev_usal.png`,
-    "price": null,
+    "image": `${IMG}/jain_sev_usal.webp`,
+    "price": 120,
     "availability": "available",
     "vegetarian": true,
     "featured": false,
@@ -262,8 +297,8 @@ export const FALLBACK_PRODUCTS = [
     "category": "Jain & Swaminarayan",
     "description": "Gujarati tuvar totha made Swaminarayan style: no onion and no garlic, in a spicy masala gravy. Served without pav. Pick your spice level.",
     "short_description": "Gujarati tuvar totha made Swaminarayan style: no onion and no garlic.",
-    "image": `${IMG}/jain_tuvar_totha.png`,
-    "price": null,
+    "image": `${IMG}/jain_tuvar_totha.webp`,
+    "price": 140,
     "availability": "available",
     "vegetarian": true,
     "featured": false,
@@ -281,7 +316,7 @@ export const FALLBACK_PRODUCTS = [
     "category": "Family & Party Packs (Regular)",
     "description": "Sev usal in family and party sizes, with the sev packed separately so it stays crunchy. Pav, onion and lemon on the side. Regular recipe. Pick the size and spice level.",
     "short_description": "Sev usal in family and party sizes, with the sev packed separately so it stays crunchy.",
-    "image": `${IMG}/sev_usal_with_chutney.png`,
+    "image": `${IMG}/sev_usal_with_chutney.webp`,
     "price": null,
     "availability": "available",
     "vegetarian": true,
@@ -300,7 +335,7 @@ export const FALLBACK_PRODUCTS = [
     "category": "Family & Party Packs (Regular)",
     "description": "Gujarati tuvar totha in family and party sizes, with pav, onion and lemon on the side. Regular recipe. Pick the size and spice level.",
     "short_description": "Gujarati tuvar totha in family and party sizes, with pav, onion and lemon on the side.",
-    "image": `${IMG}/tuvar_totha_with_chutney.png`,
+    "image": `${IMG}/tuvar_totha_with_chutney.webp`,
     "price": null,
     "availability": "available",
     "vegetarian": true,
@@ -320,7 +355,7 @@ export const FALLBACK_PRODUCTS = [
     "description": "Two soft pav to go with sev usal or tuvar totha.",
     "short_description": "Two soft pav to go with sev usal or tuvar totha.",
     "image": `${IMG}/og-image.jpg`,
-    "price": null,
+    "price": 20,
     "availability": "available",
     "vegetarian": true,
     "featured": false,
@@ -354,7 +389,7 @@ export const FALLBACK_PRODUCTS = [
     "description": "Spiced Gujarati buttermilk, [200 ml].",
     "short_description": "Spiced Gujarati buttermilk.",
     "image": `${IMG}/og-image.jpg`,
-    "price": null,
+    "price": 20,
     "availability": "available",
     "vegetarian": true,
     "featured": false,
@@ -373,7 +408,7 @@ export const FALLBACK_PRODUCTS = [
     "description": "Sealed bottle of packaged drinking water, [500 ml / 1 L].",
     "short_description": "Sealed bottle of packaged drinking water.",
     "image": `${IMG}/og-image.jpg`,
-    "price": null,
+    "price": 20,
     "availability": "available",
     "vegetarian": true,
     "featured": false,
@@ -383,27 +418,165 @@ export const FALLBACK_PRODUCTS = [
     "serving_info": "",
     "gujarati_description": "૫૦૦ મિલી પેકેજ્ડ પીવાનું પાણી.",
     "gujarati_short_description": "૫૦૦ મિલી પેકેજ્ડ પીવાનું પાણી."
+  },
+  {
+    "name": "Bhaji Pav",
+    "gujarati_name": "ભાજી પાવ",
+    "slug": "bhaji-pav",
+    "category": BULK_CATEGORY,
+    "description": "Soft buttered pav with a spiced vegetable bhaji, prepared fresh for advance orders.",
+    "short_description": "Soft buttered pav with a spiced vegetable bhaji, prepared fresh for advance orders.",
+    "image": `${IMG}/bhaji_pav.webp`,
+    "price": 120,
+    "availability": "available",
+    "vegetarian": true,
+    "featured": false,
+    "sort_order": 17,
+    "badge": "Advance order",
+    "ingredients": [],
+    "serving_info": "",
+    "gujarati_description": "મસાલેદાર શાકની ભાજી સાથે બટરવાળા નરમ પાવ, અગાઉથી ઓર્ડર માટે તાજું તૈયાર.",
+    "gujarati_short_description": "મસાલેદાર શાકની ભાજી સાથે બટરવાળા નરમ પાવ, અગાઉથી ઓર્ડર માટે તાજું તૈયાર."
+  },
+  {
+    "name": "Khada Pav Bhaji",
+    "gujarati_name": "ખાડા પાવ ભાજી",
+    "slug": "khada-pav-bhaji",
+    "category": BULK_CATEGORY,
+    "description": "Chunky vegetable bhaji, kept in pieces rather than mashed, served with pav.",
+    "short_description": "Chunky vegetable bhaji, kept in pieces rather than mashed, served with pav.",
+    "image": `${IMG}/khada_pav_bhaji.webp`,
+    "price": 130,
+    "availability": "available",
+    "vegetarian": true,
+    "featured": false,
+    "sort_order": 18,
+    "badge": "Advance order",
+    "ingredients": [],
+    "serving_info": "",
+    "gujarati_description": "કચડ્યા વગર ટુકડામાં રાંધેલી શાકની ભાજી, પાવ સાથે.",
+    "gujarati_short_description": "કચડ્યા વગર ટુકડામાં રાંધેલી શાકની ભાજી, પાવ સાથે."
+  },
+  {
+    "name": "Masala Pav",
+    "gujarati_name": "મસાલા પાવ",
+    "slug": "masala-pav",
+    "category": BULK_CATEGORY,
+    "description": "Pav tossed with a spicy masala, a street-style snack for gatherings.",
+    "short_description": "Pav tossed with a spicy masala, a street-style snack for gatherings.",
+    "image": `${IMG}/masala_pav.webp`,
+    "price": 60,
+    "availability": "available",
+    "vegetarian": true,
+    "featured": false,
+    "sort_order": 19,
+    "badge": "Advance order",
+    "ingredients": [],
+    "serving_info": "",
+    "gujarati_description": "મસાલામાં લપેટેલા તીખા પાવ, મેળાવડા માટે સ્ટ્રીટ-સ્ટાઇલ નાસ્તો.",
+    "gujarati_short_description": "મસાલામાં લપેટેલા તીખા પાવ, મેળાવડા માટે સ્ટ્રીટ-સ્ટાઇલ નાસ્તો."
+  },
+  {
+    "name": "Pulav",
+    "gujarati_name": "પુલાવ",
+    "slug": "pulav",
+    "category": BULK_CATEGORY,
+    "description": "Fragrant vegetable pulav, cooked for family gatherings and events.",
+    "short_description": "Fragrant vegetable pulav, cooked for family gatherings and events.",
+    "image": `${IMG}/pulav.webp`,
+    "price": 100,
+    "availability": "available",
+    "vegetarian": true,
+    "featured": false,
+    "sort_order": 20,
+    "badge": "Advance order",
+    "ingredients": [],
+    "serving_info": "",
+    "gujarati_description": "સુગંધી શાકનું પુલાવ, કુટુંબ મેળાવડા અને ઇવેન્ટ માટે.",
+    "gujarati_short_description": "સુગંધી શાકનું પુલાવ, કુટુંબ મેળાવડા અને ઇવેન્ટ માટે."
+  },
+  {
+    "name": "Kutchi Dabeli",
+    "gujarati_name": "કચ્છી દાબેલી",
+    "slug": "kutchi-dabeli",
+    "category": BULK_CATEGORY,
+    "description": "Kutchi-style dabeli with a spiced potato filling in pav.",
+    "short_description": "Kutchi-style dabeli with a spiced potato filling in pav.",
+    "image": `${IMG}/kutchi_dabeli.webp`,
+    "price": 30,
+    "availability": "available",
+    "vegetarian": true,
+    "featured": false,
+    "sort_order": 21,
+    "badge": "Advance order",
+    "ingredients": [],
+    "serving_info": "",
+    "gujarati_description": "કચ્છી રીતનું દાબેલી, મસાલેદાર બટાકાની ભરણીવાળા પાવ.",
+    "gujarati_short_description": "કચ્છી રીતનું દાબેલી, મસાલેદાર બટાકાની ભરણીવાળા પાવ."
+  },
+  {
+    "name": "Ragda Pattice",
+    "gujarati_name": "રગડા પેટીસ",
+    "slug": "ragda-pattice",
+    "category": BULK_CATEGORY,
+    "description": "Potato patties with spiced white-pea ragda and chutney.",
+    "short_description": "Potato patties with spiced white-pea ragda and chutney.",
+    "image": `${IMG}/ragda_pattice.webp`,
+    "price": 75,
+    "availability": "available",
+    "vegetarian": true,
+    "featured": false,
+    "sort_order": 22,
+    "badge": "Advance order",
+    "ingredients": [],
+    "serving_info": "",
+    "gujarati_description": "બટાકાના પેટીસ સાથે મસાલેદાર સફેદ વટાણાનો રગડા અને ચટણી.",
+    "gujarati_short_description": "બટાકાના પેટીસ સાથે મસાલેદાર સફેદ વટાણાનો રગડા અને ચટણી."
   }
 ];
+
+const INR_DIGITS = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+
+export const ADDONS = [
+  { id: "extra-sev", price: 15 },
+  { id: "extra-garlic-red-chutney", price: 15 },
+];
+
+/** Optional add-ons are offered only on these two dishes. */
+export const DISH_ADDONS = {
+  "baroda-style-sev-usal": ["extra-sev", "extra-garlic-red-chutney"],
+  "tuvar-totha": ["extra-sev", "extra-garlic-red-chutney"],
+};
+
+export function addonsForSlug(slug) {
+  const ids = DISH_ADDONS[slug] || [];
+  return ADDONS.filter((addon) => ids.includes(addon.id));
+}
 
 export function priceLabel(price) {
   if (price === null || price === undefined || price === "") {
     return "Contact for current price";
   }
-  return `₹ ${price}`;
+  const amount = Number(price);
+  if (!Number.isFinite(amount)) return "Contact for current price";
+  return `₹ ${INR_DIGITS.format(amount)}`;
 }
 
-export function whatsappUrl(settings, productName) {
+export function whatsappUrl(settings, productName, messageOverride) {
   const number = settings?.contact?.whatsapp;
   if (!number) return null;
+  const digits = String(number).replace(/\D/g, "");
+  if (messageOverride) {
+    return `https://wa.me/${digits}?text=${encodeURIComponent(messageOverride)}`;
+  }
   if (productName) {
     const template =
       settings?.ordering?.whatsapp_message_template ||
       "Hello Chiransh Foods, I would like to order {product}.";
     const message = template.replace("{product}", productName).trim();
-    return `https://wa.me/${String(number).replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
   }
-  return `https://wa.me/${String(number).replace(/\D/g, "")}?text=${encodeURIComponent(
+  return `https://wa.me/${digits}?text=${encodeURIComponent(
     "Hello Chiransh Foods, I would like to place an order.",
   )}`;
 }

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -11,8 +12,11 @@ import {
   Send,
 } from "lucide-react";
 import usePageMeta from "@/hooks/usePageMeta";
+import { useLocalizedSeo } from "@/lib/locale";
 import { fetchProducts, submitEnquiry } from "@/lib/api";
-import { FALLBACK_PRODUCTS, whatsappUrl } from "@/lib/site";
+import { FALLBACK_PRODUCTS, addonsForSlug, priceLabel, whatsappUrl } from "@/lib/site";
+import { orderDetailsText, parseEnquirySearch } from "@/lib/order";
+import { productNames } from "@/lib/productCopy";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/context/SettingsContext";
 import Reveal from "@/components/Reveal";
@@ -29,44 +33,51 @@ const DAYS = [
 ];
 
 const inputCls =
-  "w-full rounded-xl border border-leaf/15 bg-ivory px-4 py-3 text-sm text-charcoal placeholder:text-stone-400 transition focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/30";
+  "min-h-11 w-full rounded-xl border border-leaf/15 bg-ivory px-4 py-3 text-base text-charcoal placeholder:text-stone-600 transition focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/30";
 
 export default function Contact() {
-  usePageMeta({
-    title: "Contact & Order — Chiransh Foods | Gujarati Food in Gujarat",
-    description:
-      "Contact Chiransh Foods to order authentic Gujarati street food — Baroda-style Sev Usal, Tuvar Totha and more. Send us an order enquiry and we'll get back to you.",
-  });
+  usePageMeta(useLocalizedSeo("/contact"));
 
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { settings } = useSettings();
+  const [searchParams] = useSearchParams();
+  const autoMessage = useRef("");
   const { data: productsData } = useQuery({
     queryKey: ["products"],
     queryFn: fetchProducts,
   });
   const products = productsData?.length ? productsData : FALLBACK_PRODUCTS;
 
-  const waContact = whatsappUrl(settings);
+  const waContact = whatsappUrl(settings, null, t("order.whatsapp_general"));
+  const phoneDisplay = settings?.contact?.phone_display || settings?.contact?.phone || null;
+  const phoneHref = settings?.contact?.phone
+    ? `tel:${String(settings.contact.phone).replace(/\s/g, "")}`
+    : null;
+  const areas = Array.isArray(settings?.location?.areas) ? settings.location.areas.filter(Boolean) : [];
+  const hoursOpen = Boolean(settings?.business_hours?.opens && settings?.business_hours?.closes);
   const contactRows = [
     {
-      Icon: Phone,
-      label: t("contact.lbl_phone_val", "Phone"),
-      value: settings?.contact?.phone || null,
-      href: settings?.contact?.phone ? `tel:${settings.contact.phone}` : null,
-    },
-    {
-      Icon: MessageCircle,
-      label: t("contact.lbl_whatsapp_val", "WhatsApp"),
-      value: waContact ? t("contact.val_chat", "Chat with us") : null,
-      href: waContact,
-    },
-    {
+      id: "email",
       Icon: Mail,
       label: t("contact.lbl_email_val", "Email"),
       value: settings?.contact?.email || null,
       href: settings?.contact?.email
         ? `mailto:${settings.contact.email}`
         : null,
+    },
+    {
+      id: "phone",
+      Icon: Phone,
+      label: t("contact.lbl_phone_val", "Phone"),
+      value: phoneDisplay,
+      href: phoneHref,
+    },
+    {
+      id: "whatsapp",
+      Icon: MessageCircle,
+      label: t("contact.lbl_whatsapp_val", "WhatsApp"),
+      value: waContact ? phoneDisplay || t("contact.val_chat", "Chat with us") : null,
+      href: waContact,
     },
   ];
   const contactEmpty = !contactRows.some((r) => r.value);
@@ -77,10 +88,37 @@ export default function Contact() {
     email: "",
     productInterest: t("contact.opt_general", "General enquiry"),
     message: "",
+    website: "",
+    company: "",
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const prefillSlug = searchParams.get("product");
+
+  useEffect(() => {
+    if (!prefillSlug) return;
+    const product = products.find((item) => item.slug === prefillSlug);
+    if (!product) return;
+    const { quantity, addonIds } = parseEnquirySearch(searchParams);
+    const selected = addonsForSlug(product.slug).filter((addon) => addonIds.includes(addon.id));
+    const message = orderDetailsText(t, {
+      productName: productNames(product, i18n.language).name,
+      unitPrice: product.price,
+      quantity,
+      addons: selected.map((addon) => ({
+        name: t(`addons.${addon.id}`),
+        price: addon.price,
+      })),
+    });
+    setForm((current) => {
+      const edited = Boolean(autoMessage.current) && current.message !== autoMessage.current;
+      const nextMessage = edited ? current.message : message;
+      autoMessage.current = message;
+      if (current.productInterest === product.name && current.message === nextMessage) return current;
+      return { ...current, productInterest: product.name, message: nextMessage };
+    });
+  }, [prefillSlug, products, searchParams, i18n.language, t]);
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -114,6 +152,8 @@ export default function Contact() {
         email: form.email.trim() || undefined,
         product_interest: form.productInterest,
         message: form.message.trim(),
+        website: form.website,
+        company: form.company,
       });
       setSubmitted(true);
       setForm({
@@ -122,6 +162,8 @@ export default function Contact() {
         email: "",
         productInterest: t("contact.opt_general", "General enquiry"),
         message: "",
+        website: "",
+        company: "",
       });
       toast.success(
         t("contact.toast_success", "Thank you! We've received your enquiry and will get back to you soon.")
@@ -146,7 +188,7 @@ export default function Contact() {
         data-testid="contact-header"
       >
         <div
-          className="pattern-dots-light absolute inset-0 opacity-60"
+          className="pattern-dots-light pointer-events-none absolute inset-0 opacity-60"
           aria-hidden="true"
         />
         <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pb-24 lg:pt-40">
@@ -196,7 +238,7 @@ export default function Contact() {
                 onSubmit={onSubmit}
                 noValidate
                 data-testid="contact-order-form"
-                className="rounded-3xl border border-leaf/10 bg-ivory p-6 shadow-soft sm:p-9"
+                className="relative rounded-3xl border border-leaf/10 bg-ivory p-6 shadow-soft sm:p-9"
               >
                 <h2 className="font-serif text-2xl font-semibold text-leaf">
                   {t("contact.form_title", "Send an order enquiry")}
@@ -204,6 +246,13 @@ export default function Contact() {
                 <p className="mt-1.5 text-sm text-stone-500">
                   {t("contact.form_req", "Fields marked * are required.")}
                 </p>
+
+                <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
+                  <label htmlFor="contact-website">{t("contact.honeypot")}</label>
+                  <input id="contact-website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} />
+                  <label htmlFor="contact-company">{t("contact.honeypot")}</label>
+                  <input id="contact-company" name="company" tabIndex={-1} autoComplete="off" value={form.company} onChange={set("company")} />
+                </div>
 
                 <div className="mt-7 grid gap-5 sm:grid-cols-2">
                   <div>
@@ -276,7 +325,7 @@ export default function Contact() {
                       className="font-display text-sm font-semibold text-leaf"
                     >
                       {t("contact.lbl_email", "Email ")}
-                      <span className="font-normal text-stone-400">
+                      <span className="font-normal text-stone-600">
                         {t("contact.lbl_email_opt", "(optional)")}
                       </span>
                     </label>
@@ -290,7 +339,7 @@ export default function Contact() {
                       aria-describedby={
                         errors.email ? "contact-email-error" : undefined
                       }
-                      placeholder={t("contact.plh_email", "you@example.com")}
+                      placeholder={t("contact.plh_email", "Optional — for our reply")}
                       className={`mt-2 ${inputCls}`}
                     />
                     {errors.email && (
@@ -319,11 +368,15 @@ export default function Contact() {
                       className={`mt-2 ${inputCls}`}
                     >
                       <option>{t("contact.opt_general", "General enquiry")}</option>
-                      {products.map((p) => (
-                        <option key={p.slug} value={p.name}>
-                          {p.name}
-                        </option>
-                      ))}
+                      {products.map((p) => {
+                        const name = productNames(p, i18n.language).name;
+                        const priced = p.price != null && p.price !== "";
+                        return (
+                          <option key={p.slug} value={p.name}>
+                            {priced ? `${name} — ${priceLabel(p.price)}` : name}
+                          </option>
+                        );
+                      })}
                     </select>
                   </div>
                   <div className="sm:col-span-2">
@@ -384,13 +437,13 @@ export default function Contact() {
                 {t("contact.info_contact", "Contact")}
               </h2>
               <ul className="mt-4 space-y-3">
-                {contactRows.map(({ Icon, label, value, href }) => (
+                {contactRows.map(({ id, Icon, label, value, href }) => (
                   <li key={label} className="flex items-center gap-3 text-sm">
                     <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf/5 text-saffron-deep">
                       <Icon className="h-4 w-4" />
                     </span>
-                    <span>
-                      <span className="block text-xs uppercase tracking-[0.15em] text-stone-400">
+                    <span className="min-w-0">
+                      <span className="block text-xs uppercase tracking-[0.15em] text-stone-600">
                         {label}
                       </span>
                       {value ? (
@@ -403,12 +456,12 @@ export default function Contact() {
                               : undefined
                           }
                           className="font-medium text-charcoal transition-colors hover:text-saffron-deep"
-                          data-testid={`contact-info-${label.toLowerCase()}`}
+                          data-testid={`contact-info-${id}`}
                         >
                           {value}
                         </a>
                       ) : (
-                        <span className="italic text-stone-400">
+                        <span className="italic text-stone-600">
                           {t("contact.val_tba", "To be announced")}
                         </span>
                       )}
@@ -438,20 +491,39 @@ export default function Contact() {
                     <MapPin className="h-4 w-4" />
                   </span>
                   <span>
-                    <span className="block text-xs uppercase tracking-[0.15em] text-stone-400">
-                      {t("contact.lbl_service_area", "Service area")}
+                    <span className="block text-xs uppercase tracking-[0.15em] text-stone-600">
+                      {t("contact.lbl_city", "City")}
                     </span>
-                    <span
-                      className="font-medium text-charcoal"
-                      data-testid="contact-info-service-area"
-                    >
-                      {settings?.location?.service_area || "Gujarat, India"}
+                    <span className="font-medium text-charcoal" data-testid="contact-info-city">
+                      {[settings?.location?.city, settings?.location?.state, settings?.location?.country]
+                        .filter(Boolean)
+                        .join(", ") || settings?.location?.service_area || "Gujarat, India"}
                     </span>
                   </span>
                 </li>
               </ul>
-              <p className="mt-4 border-t border-leaf/10 pt-4 text-xs italic leading-relaxed text-stone-500">
-                {t("contact.empty_location", "Exact location and map details will be published soon.")}
+              {areas.length > 0 && (
+                <div className="mt-4">
+                  <p className="text-xs uppercase tracking-[0.15em] text-stone-600">
+                    {t("contact.lbl_areas", "Nearest areas")}
+                  </p>
+                  <ul className="mt-3 flex flex-wrap gap-2" data-testid="contact-info-areas">
+                    {areas.map((area) => (
+                      <li
+                        key={area}
+                        className="rounded-full border border-leaf/15 bg-cream px-3 py-1 text-xs font-medium text-leaf"
+                      >
+                        {area}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <p className="mt-4 border-t border-leaf/10 pt-4 text-xs leading-relaxed text-stone-600">
+                {t(
+                  "contact.pickup_text",
+                  "Pickup is by phone call only. Call before you reach the location, especially for a morning order. A street address is not published.",
+                )}
               </p>
             </div>
           </Reveal>
@@ -472,18 +544,39 @@ export default function Contact() {
                   >
                     <span className="capitalize text-stone-600">{t(`contact.days.${day}`, day)}</span>
                     <span
-                      className="italic text-stone-400"
+                      className={hoursOpen ? "font-medium text-charcoal" : "italic text-stone-600"}
                       data-testid={`contact-hours-${day}`}
                     >
-                      {settings?.business_hours?.[day] || t("contact.val_tba", "To be announced")}
+                      {hoursOpen
+                        ? t("contact.hours_daily", "10:00 AM – 11:00 PM")
+                        : settings?.business_hours?.[day] || t("contact.val_tba", "To be announced")}
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 flex items-start gap-2 text-xs italic leading-relaxed text-stone-500">
+              <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-stone-600">
                 <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 {t("contact.hours_note")}
               </p>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.2}>
+            <div
+              data-testid="contact-info-card-notes"
+              className="rounded-3xl border border-leaf/10 bg-ivory p-7 shadow-soft"
+            >
+              <h2 className="font-serif text-xl font-semibold text-leaf">
+                {t("contact.notes_title", "Before you order")}
+              </h2>
+              <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-600">
+                {(Array.isArray(t("contact.order_notes", { returnObjects: true }))
+                  ? t("contact.order_notes", { returnObjects: true })
+                  : []
+                ).map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
             </div>
           </Reveal>
 

@@ -10,6 +10,7 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   server: {
     port: 3000,
+    fs: { allow: [path.resolve(import.meta.dirname, "..")] },
     proxy: {
       "/api": { target: process.env.API_PROXY_TARGET || "http://127.0.0.1:8001", changeOrigin: true },
     },
@@ -17,14 +18,19 @@ export default defineConfig({
   css: {
     postcss: {},
   },
+  test: {
+    environment: "jsdom",
+    setupFiles: "./src/test/setup.js",
+  },
   build: {
+    sourcemap: false,
     // Split long-lived vendor code so page chunks stay small and cache well.
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (!id.includes("node_modules")) return undefined;
           if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|cookie|set-cookie-parser)\//.test(id)) return "react";
-          if (/node_modules\/(framer-motion|motion-dom|motion-utils|lenis)\//.test(id)) return "motion";
+          if (/node_modules\/lenis\//.test(id)) return "motion";
           if (/node_modules\/lucide-react\//.test(id)) return "icons";
           return "vendor";
         },

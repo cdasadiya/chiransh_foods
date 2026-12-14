@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import usePageMeta from "@/hooks/usePageMeta";
+import { useLocalizedSeo } from "@/lib/locale";
 import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
 
@@ -11,20 +11,7 @@ export default function FAQ() {
   const faqsData = t("faq.items", { returnObjects: true });
   const faqs = Array.isArray(faqsData) ? faqsData : [];
 
-  usePageMeta({
-    title: "FAQ — Chiransh Foods | Gujarati Vegetarian Food",
-    description:
-      "Frequently asked questions about Chiransh Foods — our 100% vegetarian Gujarati dishes, Baroda-style Sev Usal, Tuvar Totha, ordering and availability.",
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: faqs.map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
-    },
-  });
+  usePageMeta(useLocalizedSeo("/faq"));
 
   const [open, setOpen] = useState(0);
 
@@ -32,7 +19,7 @@ export default function FAQ() {
     <>
       <header className="relative overflow-hidden bg-leaf" data-testid="faq-header">
         <div
-          className="pattern-dots-light absolute inset-0 opacity-60"
+          className="pattern-dots-light pointer-events-none absolute inset-0 opacity-60"
           aria-hidden="true"
         />
         <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pb-24 lg:pt-40">
@@ -70,35 +57,31 @@ export default function FAQ() {
                     onClick={() => setOpen(isOpen ? -1 : i)}
                     data-testid={`faq-toggle-${i}`}
                     aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+                    aria-controls={`faq-panel-${i}`}
+                    id={`faq-button-${i}`}
+                    className="flex min-h-11 w-full items-center justify-between gap-4 px-6 py-5 text-left"
                   >
                     <span className="font-serif text-lg font-semibold text-leaf">
                       {f.q}
                     </span>
-                    <motion.span
-                      animate={{ rotate: isOpen ? 45 : 0 }}
-                      transition={{ duration: 0.25 }}
-                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                        isOpen ? "bg-saffron text-cream" : "bg-leaf/5 text-leaf"
+                    <span
+                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform duration-200 ${
+                        isOpen ? "rotate-45 bg-saffron text-cream" : "bg-leaf/5 text-leaf"
                       }`}
                     >
                       <Plus className="h-4 w-4" />
-                    </motion.span>
+                    </span>
                   </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        <p className="px-6 pb-6 text-sm leading-relaxed text-stone-600">
-                          {f.a}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <div
+                    id={`faq-panel-${i}`}
+                    role="region"
+                    aria-labelledby={`faq-button-${i}`}
+                    hidden={!isOpen}
+                  >
+                    <p className="px-6 pb-6 text-sm leading-relaxed text-stone-600">
+                      {f.a}
+                    </p>
+                  </div>
                 </div>
               </Reveal>
             );

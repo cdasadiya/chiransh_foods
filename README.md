@@ -5,7 +5,7 @@ Welcome to **Chiransh Foods**, an authentic Gujarati vegetarian street food appl
 ## 🌟 Features
 
 - **Authentic Menu**: Browse Baroda-style street food including Sev Usal, Tuvar Totha, and more.
-- **Multilingual Support**: Fully localized in English and Gujarati (`i18next`).
+- **Multilingual Support**: English pages stay on the normal URLs. Gujarati pages use the same path under `/gu`. The language button switches the address.
 - **Responsive & Accessible**: Beautifully designed UI that works seamlessly across all devices.
 - **Dynamic Content**: Data-driven UI fetching products seamlessly from the backend API.
 - **Premium Aesthetics**: Elegant design with smooth transitions and animations.
@@ -15,18 +15,22 @@ Welcome to **Chiransh Foods**, an authentic Gujarati vegetarian street food appl
 This project is built using modern web development technologies to ensure a fast, reliable, and smooth user experience.
 
 ### Frontend
-- **React 19**: Modern component-based UI (`react` 19.3.x).
+- **React 19**: Modern component-based UI.
 - **Vite 8**: Next-generation, lightning-fast frontend tooling.
-- **Tailwind CSS 4**: Utility-first CSS framework configured via `@theme` in `src/index.css` and `@tailwindcss/vite`.
+- **Tailwind CSS 4**: Utility-first CSS framework for rapid styling.
 - **React Router Dom 7**: Declarative routing for single-page applications.
 - **Framer Motion**: Production-ready animation library.
 - **Lucide React & React Icons**: Consistent UI and brand iconography.
 - **i18next**: Robust internationalization framework for English & Gujarati support.
 
-### Backend (API)
-- **FastAPI**: High-performance Python web framework for building APIs.
-- **Uvicorn**: Lightning-fast ASGI server.
-- **Python 3**: For reliable data serving.
+### Production server
+- **Node.js**: `server.mjs` serves the built site, per-page SEO, and `/api` on Render.
+- **JSON data**: Menu and settings live in `backend/data`.
+
+### Local API
+- **FastAPI**: Local mock of the same API, used with `./run.sh` and pytest.
+- **Uvicorn**: ASGI server for that local API.
+- **Python 3.10+**: Required for the local API, tests, and helper scripts.
 
 ## 🚀 Getting Started
 
@@ -35,23 +39,27 @@ Follow these instructions to get a copy of the project up and running on your lo
 ### Prerequisites
 
 Ensure you have the following installed on your system:
-- [Node.js](https://nodejs.org/) (v20 or higher required)
-- [Python](https://www.python.org/) (v3.10 or higher required)
+- [Node.js](https://nodejs.org/) (v20.19 or newer, below 23; Render uses Node 22)
+- [Python](https://www.python.org/) (v3.10 or higher). All Python packages are pinned in the root [`requirements.txt`](requirements.txt) (API, tests, and helper scripts). The API-only subset is `backend/requirements.txt`.
 
 ### Quick Start (Recommended)
 
-The easiest way to start both the frontend and backend servers is by using the provided bash script from the root directory:
+The easiest way to start both the frontend and backend servers is from the repository root:
 
 ```bash
-# Make the script executable
+# Linux or macOS
 chmod +x run.sh
-
-# Start both frontend and backend servers concurrently
 ./run.sh
 ```
-This script automatically sets up the python virtual environment, installs dependencies, and boots up both servers. 
+
+```bat
+REM Windows
+run.bat
+```
+
+The script sets up the Python virtual environment, installs dependencies, and starts both servers.
 - Frontend will be available at: `http://localhost:3000`
-- Backend API will be available at: `http://127.0.0.1:8001` (proxied from `/api` by Vite)
+- Backend API will be available at: `http://127.0.0.1:8001`
 
 ### Manual Installation
 
@@ -63,8 +71,8 @@ Open a terminal in the project root and run:
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn server:app --host 127.0.0.1 --port 8001 --reload
+pip install -r requirements.txt          # API only; use ../requirements.txt for tests and scripts too
+python -m uvicorn server:app --host 127.0.0.1 --port 8001
 ```
 
 #### 2. Start the Frontend
@@ -77,16 +85,32 @@ npm run dev
 
 ## 📜 Available Scripts
 
-In the `frontend` directory, you can run:
+From the repository root, the same commands Render uses are:
+
+- `yarn` or `npm install`: Installs dependencies and builds `frontend/dist`.
+- `yarn start` or `npm start`: Serves that build with `server.mjs`, including page SEO tags and `/api`.
+
+In the `frontend` directory:
 
 - `npm run dev`: Runs the app in development mode (`http://localhost:3000`).
 - `npm run build`: Builds the app for production to the `dist` folder.
-- `npm run preview`: Locally preview the production build.
-- `npm test`: Runs frontend unit tests with Vitest (`src/i18n.test.js`).
+- `npm run preview`: Serves the built files only. It does not inject the production SEO tags or the API. Use `yarn start` from the repository root for that.
 
-In the `backend` directory, you can run:
+## Public site details
 
-- `.venv/bin/pytest test_server.py`: Runs FastAPI endpoint and validation tests.
+Editable public facts live in [`backend/data/settings.json`](backend/data/settings.json): Ahmedabad, the pickup areas, daily hours, the phone and WhatsApp number, the email `chiranshfoods@gmail.com`, and the canonical host `https://chiransh-foods.onrender.com`. The Google Maps link is still empty.
+
+The contact form stores enquiries in `backend/data/enquiries.json`. That file is gitignored.
+
+The canonical host, sitemap, and `robots.txt` use the Render address. `chiranshfoods.com` is not the live site.
+
+## Deploy on Render
+
+The live site is https://chiransh-foods.onrender.com. Merging into `main` publishes it. Render is connected to this GitHub repo and deploys that branch on every commit (`render.yaml`: `branch: main`, `autoDeployTrigger: commit`). There is no manual copy step in the Render dashboard.
+
+The service root is the repository root. Render runs `yarn` to build and `yarn start` to serve. `yarn` installs the root package and, in `postinstall`, installs and builds `frontend/`. `yarn start` runs `server.mjs`, which listens on Render's `PORT`, serves `frontend/dist` (including client-side routes), and answers `/api` from `backend/data`. Render checks `/api/health` before the new deploy goes live.
+
+Node is pinned to 22 (`package.json` `engines`, and `NODE_VERSION` in `render.yaml`) so Render does not pick a newer major than this app is tested with.
 
 ## 🤝 Contributing
 Contributions, issues, and feature requests are welcome! Feel free to open a pull request or file an issue to improve the project.

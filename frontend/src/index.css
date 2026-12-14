@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --color-leaf: #142D21;
   --color-forest: #1A3A2A;
@@ -105,10 +113,16 @@
     content: "";
     position: fixed;
     inset: 0;
-    z-index: 70;
+    z-index: 30;
     pointer-events: none;
     opacity: 0.045;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.7'/%3E%3C/svg%3E");
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .texture-grain::after {
+      z-index: 45;
+    }
   }
 
   /* Bandhani-inspired dot pattern */
@@ -168,9 +182,80 @@ html.lenis body {
   overflow: hidden;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+a,
+button,
+summary,
+label,
+[role="tab"],
+[role="button"] {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(217, 119, 6, 0.28);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Samsung and other touch browsers can let backdrop-filter and a fixed
+   grain layer take the tap instead of the control underneath. */
+@media (any-pointer: coarse), (hover: none) {
+  .texture-grain::after {
+    content: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+input,
+select,
+textarea {
+  font-size: 1rem;
+}
+
+.reveal-wait {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.reveal-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.hero-photo {
+  animation: hero-rise 0.8s ease both;
+}
+
+@keyframes hero-rise {
+  from {
+    clip-path: inset(8% 0 0 0 round 999px 999px 24px 24px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px 999px 24px 24px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
+  .marquee-track,
+  .animate-slow-spin,
+  .hero-photo {
     animation: none;
+  }
+
+  .reveal-wait,
+  .reveal-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   html {
