@@ -15,12 +15,12 @@ Welcome to **Chiransh Foods**, an authentic Gujarati vegetarian street food appl
 This project is built using modern web development technologies to ensure a fast, reliable, and smooth user experience.
 
 ### Frontend
-- **React 19**: Modern component-based UI.
-- **Vite 6**: Next-generation, lightning-fast frontend tooling.
-- **Tailwind CSS 3.4**: Utility-first CSS framework for rapid styling.
+- **React 19**: Modern component-based UI (`react` 19.3.x).
+- **Vite 8**: Next-generation, lightning-fast frontend tooling.
+- **Tailwind CSS 4**: Utility-first CSS framework configured via `@theme` in `src/index.css` and `@tailwindcss/vite`.
 - **React Router Dom 7**: Declarative routing for single-page applications.
 - **Framer Motion**: Production-ready animation library.
-- **Lucide React**: Beautiful and consistent iconography.
+- **Lucide React & React Icons**: Consistent UI and brand iconography.
 - **i18next**: Robust internationalization framework for English & Gujarati support.
 
 ### Backend (API)
@@ -35,8 +35,8 @@ Follow these instructions to get a copy of the project up and running on your lo
 ### Prerequisites
 
 Ensure you have the following installed on your system:
-- [Node.js](https://nodejs.org/) (v18 or higher recommended)
-- [Python](https://www.python.org/) (v3.8 or higher)
+- [Node.js](https://nodejs.org/) (v20 or higher required)
+- [Python](https://www.python.org/) (v3.10 or higher required)
 
 ### Quick Start (Recommended)
 
@@ -51,7 +51,7 @@ chmod +x run.sh
 ```
 This script automatically sets up the python virtual environment, installs dependencies, and boots up both servers. 
 - Frontend will be available at: `http://localhost:3000`
-- Backend API will be available at: `http://localhost:8000`
+- Backend API will be available at: `http://127.0.0.1:8001` (proxied from `/api` by Vite)
 
 ### Manual Installation
 
@@ -61,10 +61,10 @@ If you prefer to run the services separately, follow these steps:
 Open a terminal in the project root and run:
 ```bash
 cd backend
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python main.py
+uvicorn server:app --host 127.0.0.1 --port 8001 --reload
 ```
 
 #### 2. Start the Frontend
@@ -79,9 +79,14 @@ npm run dev
 
 In the `frontend` directory, you can run:
 
-- `npm run dev`: Runs the app in development mode.
+- `npm run dev`: Runs the app in development mode (`http://localhost:3000`).
 - `npm run build`: Builds the app for production to the `dist` folder.
 - `npm run preview`: Locally preview the production build.
+- `npm test`: Runs frontend unit tests with Vitest (`src/i18n.test.js`).
+
+In the `backend` directory, you can run:
+
+- `.venv/bin/pytest test_server.py`: Runs FastAPI endpoint and validation tests.
 
 ## 🤝 Contributing
 Contributions, issues, and feature requests are welcome! Feel free to open a pull request or file an issue to improve the project.
