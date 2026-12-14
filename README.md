@@ -20,7 +20,7 @@ This project is built using modern web development technologies to ensure a fast
 - **Tailwind CSS 4**: Utility-first CSS framework for rapid styling.
 - **React Router Dom 7**: Declarative routing for single-page applications.
 - **Framer Motion**: Production-ready animation library.
-- **Lucide React**: Beautiful and consistent iconography.
+- **Lucide React & React Icons**: Consistent UI and brand iconography.
 - **i18next**: Robust internationalization framework for English & Gujarati support.
 
 ### Production server
@@ -69,7 +69,7 @@ If you prefer to run the services separately, follow these steps:
 Open a terminal in the project root and run:
 ```bash
 cd backend
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt          # API only; use ../requirements.txt for tests and scripts too
 python -m uvicorn server:app --host 127.0.0.1 --port 8001
@@ -92,7 +92,7 @@ From the repository root, the same commands Render uses are:
 
 In the `frontend` directory:
 
-- `npm run dev`: Runs the app in development mode.
+- `npm run dev`: Runs the app in development mode (`http://localhost:3000`).
 - `npm run build`: Builds the app for production to the `dist` folder.
 - `npm run preview`: Serves the built files only. It does not inject the production SEO tags or the API. Use `yarn start` from the repository root for that.
 
