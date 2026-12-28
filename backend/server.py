@@ -11,6 +11,7 @@ Endpoints reproduced (captured from the live preview on 2026-10-02):
 Run:  uvicorn server:app --port 8001
 """
 import json
+import subprocess
 import re
 import time
 import uuid
@@ -55,6 +56,7 @@ def allow_rate(ip: str) -> bool:
 
 
 class EnquiryIn(BaseModel):
+    delivery: Optional[dict] = None
     name: str = Field(..., max_length=120)
     phone: str = Field(..., max_length=20)
     email: Optional[str] = Field(None, max_length=200)
@@ -105,13 +107,35 @@ def products():
 def product(slug: str):
     for p in load("products.json", []):
         if p["slug"] == slug:
-            return p
+            return {**p, "serverTime": int(time.time() * 1000)}
     raise HTTPException(status_code=404, detail="Product not found")
 
 
 @app.get("/api/settings")
 def settings():
     return load("settings.json", {})
+
+
+def check_delivery(delivery):
+    # This local mock uses the production validator, with data passed only on stdin.
+    try:
+        result = subprocess.run(
+            ["node", str(Path(__file__).with_name("check-delivery.mjs"))],
+            input=json.dumps([delivery, load("products.json", [])]),
+            capture_output=True, text=True, timeout=4, check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        raise HTTPException(status_code=503, detail="delivery")
+    checked = json.loads(result.stdout)
+    if not checked:
+        raise HTTPException(status_code=422, detail="delivery")
+    return checked
+
+
+@app.post("/api/delivery/check")
+def delivery_check(body: dict):
+    check_delivery(body.get("delivery"))
+    return {"valid": True}
 
 
 @app.post("/api/enquiries", status_code=201)
@@ -121,7 +145,10 @@ def create_enquiry(body: EnquiryIn, request: Request):
     ip = request.client.host if request.client else "unknown"
     if not allow_rate(ip):
         raise HTTPException(status_code=429, detail="Too many enquiries. Please try again later.")
-    payload = body.model_dump(exclude={"website", "company"})
+    payload = body.model_dump(exclude={"website", "company", "delivery"})
+    if body.delivery is not None:
+        payload["delivery"] = check_delivery(body.delivery)
+        payload["product_interest"] = payload["delivery"]["product"]
     rec = {
         "id": str(uuid.uuid4()),
         **payload,
@@ -130,5 +157,5 @@ def create_enquiry(body: EnquiryIn, request: Request):
     items = load("enquiries.json", [])
     items.append(rec)
     (DATA / "enquiries.json").write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"event": "enquiry", "id": rec["id"], "at": rec["created_at"], "product": rec["product_interest"]}))
+    print(json.dumps({"event": "enquiry", "id": rec["id"], "at": rec["created_at"]}))
     return rec

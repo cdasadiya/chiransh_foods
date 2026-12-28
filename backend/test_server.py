@@ -96,3 +96,15 @@ def test_create_enquiry_invalid_email():
     }
     response = client.post("/api/enquiries", json=payload)
     assert response.status_code == 422
+
+
+def test_delivery_validation():
+    from datetime import datetime, timedelta, timezone
+    tomorrow = datetime.now(timezone(timedelta(hours=5, minutes=30))) + timedelta(days=1)
+    draft = dict(slug="baroda-style-sev-usal", quantity=2, addonIds=["extra-sev"],
+                 total=230, date=tomorrow.date().isoformat(), id="morning", note="ઓછું")
+    assert client.post("/api/delivery/check", json={"delivery": draft}).status_code == 200
+    draft["total"] = 1
+    assert client.post("/api/delivery/check", json={"delivery": draft}).status_code == 422
+    payload = dict(name="Test User", phone="9876543210", delivery=draft)
+    assert client.post("/api/enquiries", json=payload).status_code == 422

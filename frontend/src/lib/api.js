@@ -21,7 +21,8 @@ export const fetchProducts = async () => {
 
 export const fetchProduct = async (slug) => {
   try {
-    return (await api.get(`/products/${slug}`)).data;
+    const { data } = await api.get(`/products/${slug}`);
+    return { ...data, receivedAt: Date.now() };
   } catch (err) {
     const local = FALLBACK_PRODUCTS.find((p) => p.slug === slug);
     if (unreachable(err) && local) return local;
@@ -30,5 +31,7 @@ export const fetchProduct = async (slug) => {
 };
 
 export const fetchSettings = async () => (await api.get("/settings")).data;
+export const checkDelivery = (delivery) =>
+  api.post("/delivery/check", { delivery });
 export const submitEnquiry = async (data) =>
   (await api.post("/enquiries", data)).data;
