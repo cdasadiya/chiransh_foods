@@ -19,7 +19,7 @@ const LINKS = [
 
 function LanguageLinks({ light = false, onNavigate }) {
   const { t } = useTranslation();
-  const { pathname, search, hash } = useLocation();
+  const { pathname, search, hash, state } = useLocation();
   const { lang } = useLocale();
   return (
     <div role="group" aria-label={t("a11y.language")} className="flex items-center gap-1">
@@ -28,6 +28,7 @@ function LanguageLinks({ light = false, onNavigate }) {
         return (
           <Link
             key={locale.code}
+            state={state}
             to={localizedHref(`${pathname}${search}${hash}`, locale.code)}
             hrefLang={locale.htmlLang}
             lang={locale.htmlLang}

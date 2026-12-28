@@ -1,13 +1,32 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, ChevronRight, MessageCircle, Minus, Plus, RefreshCw } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronRight,
+  MessageCircle,
+  Minus,
+  Plus,
+  RefreshCw,
+} from "lucide-react";
 import usePageMeta from "@/hooks/usePageMeta";
-import { fetchProduct, fetchProducts } from "@/lib/api";
+import Delivery, { useDelivery } from "@/components/Delivery";
+import { config, rulesFor } from "@/lib/delivery";
+import { checkDelivery, fetchProduct, fetchProducts } from "@/lib/api";
 import { LocaleLink, useLocalizedSeo } from "@/lib/locale";
-import { enquirySearch, orderDetailsText, orderTotal } from "@/lib/order";
-import { addonsForSlug, priceLabel, showsBulkInstructions, whatsappUrl } from "@/lib/site";
+import {
+  enquirySearch,
+  preferenceText,
+  orderDetailsText,
+  orderTotal,
+} from "@/lib/order";
+import {
+  addonsForSlug,
+  priceLabel,
+  showsBulkInstructions,
+  whatsappUrl,
+} from "@/lib/site";
 import { productNames } from "@/lib/productCopy";
 import { useSettings } from "@/context/SettingsContext";
 import FoodImage from "@/components/FoodImage";
@@ -22,22 +41,24 @@ const actionButton =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 font-display text-sm font-semibold transition-all duration-300";
 
 const AVAILABILITY = {
-  available: { label: "Available now", cls: "border-green-600/30 bg-green-50 text-green-700" },
-  seasonal: { label: "Seasonal", cls: "border-saffron/30 bg-saffron/10 text-saffron-deep" },
-  unavailable: { label: "Currently unavailable", cls: "border-stone-300 bg-stone-100 text-stone-500" },
+  available: {
+    label: "Available now",
+    cls: "border-green-600/30 bg-green-50 text-green-700",
+  },
+  seasonal: {
+    label: "Seasonal",
+    cls: "border-saffron/30 bg-saffron/10 text-saffron-deep",
+  },
+  unavailable: {
+    label: "Currently unavailable",
+    cls: "border-stone-300 bg-stone-100 text-stone-500",
+  },
 };
 
 export default function ProductDetail() {
   const { slug } = useParams();
   const { t, i18n } = useTranslation();
   const { settings } = useSettings();
-  const [quantity, setQuantity] = useState(1);
-  const [selectedIds, setSelectedIds] = useState([]);
-
-  useEffect(() => {
-    setQuantity(1);
-    setSelectedIds([]);
-  }, [slug]);
   const {
     data: product,
     isLoading,
@@ -63,13 +84,20 @@ export default function ProductDetail() {
   const shortDesc = names?.short_description || "";
 
   const seo = useLocalizedSeo(`/menu/${slug || ""}`);
-  usePageMeta({ ...seo, noindex: Boolean(is404) || seo.noindex, alternates: is404 ? [] : seo.alternates });
+  usePageMeta({
+    ...seo,
+    noindex: Boolean(is404) || seo.noindex,
+    alternates: is404 ? [] : seo.alternates,
+  });
 
   if (is404) return <NotFound />;
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-7xl px-4 pb-24 pt-32 sm:px-6 lg:px-8" data-testid="product-loading">
+      <div
+        className="mx-auto max-w-7xl px-4 pb-24 pt-32 sm:px-6 lg:px-8"
+        data-testid="product-loading"
+      >
         <div className="grid gap-10 lg:grid-cols-2">
           <div className="aspect-[4/3] animate-pulse rounded-3xl bg-leaf/5" />
           <div className="space-y-4">
@@ -84,7 +112,10 @@ export default function ProductDetail() {
 
   if (isError) {
     return (
-      <div className="mx-auto max-w-3xl px-4 pb-24 pt-32 text-center sm:px-6" data-testid="product-error-state">
+      <div
+        className="mx-auto max-w-3xl px-4 pb-24 pt-32 text-center sm:px-6"
+        data-testid="product-error-state"
+      >
         <p className="font-serif text-3xl font-semibold text-leaf">
           {t("product.load_error")}
         </p>
@@ -105,7 +136,10 @@ export default function ProductDetail() {
   const avail = AVAILABILITY[product.availability] || AVAILABILITY.available;
   const related = (all || [])
     .filter((p) => p.slug !== product.slug)
-    .sort((a, b) => (b.category === product.category) - (a.category === product.category))
+    .sort(
+      (a, b) =>
+        (b.category === product.category) - (a.category === product.category),
+    )
     .slice(0, 3);
 
   return (
@@ -125,7 +159,10 @@ export default function ProductDetail() {
             <ChevronRight className="h-3.5 w-3.5" />
           </li>
           <li>
-            <LocaleLink to="/menu" className="transition-colors hover:text-leaf">
+            <LocaleLink
+              to="/menu"
+              className="transition-colors hover:text-leaf"
+            >
               {t("nav.menu", "Menu")}
             </LocaleLink>
           </li>
@@ -158,7 +195,7 @@ export default function ProductDetail() {
           </div>
         </Reveal>
 
-        <div>
+        <div className="min-w-0">
           <Reveal>
             <div className="flex flex-wrap items-center gap-3">
               {product.badge && (
@@ -179,7 +216,10 @@ export default function ProductDetail() {
               {mainName}
             </h1>
             {secondaryName && (
-              <p className="font-guj mt-2 text-2xl text-saffron-deep" lang={i18n.language === "en" ? "gu" : "en"}>
+              <p
+                className="font-guj mt-2 text-2xl text-saffron-deep"
+                lang={i18n.language === "en" ? "gu" : "en"}
+              >
                 {secondaryName}
               </p>
             )}
@@ -193,8 +233,14 @@ export default function ProductDetail() {
                 <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-600">
                   {t("menu.price", "Price")}
                 </p>
-                <p lang="en" className="mt-0.5 font-display text-base font-semibold text-leaf" data-testid="product-detail-price">
-                  {product.price == null || product.price === "" ? t("menu.price_contact") : priceLabel(product.price)}
+                <p
+                  lang="en"
+                  className="mt-0.5 font-display text-base font-semibold text-leaf"
+                  data-testid="product-detail-price"
+                >
+                  {product.price == null || product.price === ""
+                    ? t("menu.price_contact")
+                    : priceLabel(product.price)}
                 </p>
               </div>
               <div>
@@ -208,12 +254,9 @@ export default function ProductDetail() {
             </div>
 
             <OrderPanel
+              key={slug}
               product={product}
               productName={mainName}
-              quantity={quantity}
-              setQuantity={setQuantity}
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
               settings={settings}
               t={t}
             />
@@ -248,8 +291,7 @@ export default function ProductDetail() {
                     {t("menu.serving", "Serving")}
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-stone-600">
-                    {product.serving_info ||
-                      t("menu.serving_info")}
+                    {product.serving_info || t("menu.serving_info")}
                   </p>
                 </div>
               )}
@@ -268,7 +310,10 @@ export default function ProductDetail() {
               eyebrow={t("menu.keep_exploring", "Keep Exploring")}
               title={
                 <>
-                  {t("menu.may_also_love", "You may also")} <em className="italic text-saffron-deep">{t("menu.love", "love")}</em>
+                  {t("menu.may_also_love", "You may also")}{" "}
+                  <em className="italic text-saffron-deep">
+                    {t("menu.love", "love")}
+                  </em>
                 </>
               }
             />
@@ -289,16 +334,18 @@ export default function ProductDetail() {
   );
 }
 
-function OrderPanel({
-  product,
-  productName,
-  quantity,
-  setQuantity,
-  selectedIds,
-  setSelectedIds,
-  settings,
-  t,
-}) {
+function OrderPanel({ product, productName, settings, t }) {
+  const { i18n } = useTranslation();
+  const { min, max } = rulesFor(product);
+  const [quantity, setQuantity] = useState(min);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [note, setNote] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const delivery = useDelivery(product, quantity);
+  const slot = delivery.selected;
+  const preference = preferenceText(t, i18n.language, slot, note);
   const addons = addonsForSlug(product.slug);
   const selectedAddons = addons
     .filter((addon) => selectedIds.includes(addon.id))
@@ -317,8 +364,36 @@ function OrderPanel({
     unitPrice: product.price,
     quantity,
     addons: selectedAddons,
+    preference,
   });
-  const wa = whatsappUrl(settings, null, summary);
+  const draft = {
+    slug: product.slug,
+    quantity,
+    addonIds: selectedIds,
+    note: note.trim(),
+    total,
+    date: slot?.date,
+    id: slot?.id,
+  };
+  const wa =
+    slot && whatsappUrl(settings, null, summary + "\n" + t("delivery.request"));
+  async function openWhatsApp() {
+    setFailed(false);
+    setChecking(true);
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+    try {
+      await checkDelivery(draft);
+      if (tab) tab.location.replace(wa);
+      else window.location.assign(wa);
+    } catch (error) {
+      tab?.close();
+      if (error.response?.status === 422) delivery.reject(true);
+      else setFailed(true);
+    } finally {
+      setChecking(false);
+    }
+  }
   const enquiryTo = `/contact?${enquirySearch({
     slug: product.slug,
     quantity,
@@ -327,7 +402,9 @@ function OrderPanel({
 
   function toggleAddon(id) {
     setSelectedIds((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id],
     );
   }
 
@@ -352,9 +429,14 @@ function OrderPanel({
                     data-testid={`addon-${addon.id}`}
                     className="h-4 w-4 accent-leaf"
                   />
-                  <span className="text-sm text-charcoal">{t(`addons.${addon.id}`)}</span>
+                  <span className="text-sm text-charcoal">
+                    {t(`addons.${addon.id}`)}
+                  </span>
                 </span>
-                <span lang="en" className="font-display text-sm font-semibold text-leaf">
+                <span
+                  lang="en"
+                  className="font-display text-sm font-semibold text-leaf"
+                >
                   {priceLabel(addon.price)}
                 </span>
               </label>
@@ -363,6 +445,10 @@ function OrderPanel({
         </fieldset>
       )}
 
+      <Delivery delivery={delivery} />
+      {showsBulkInstructions(product.category) && (
+        <p className="text-sm">{t("delivery.bulk")}</p>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-600">
@@ -373,51 +459,99 @@ function OrderPanel({
               type="button"
               aria-label={t("addons.decrease")}
               data-testid="quantity-decrease"
-              onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+              onClick={() =>
+                setQuantity((current) => Math.max(min, current - 1))
+              }
               className="inline-flex min-h-11 min-w-11 items-center justify-center text-leaf"
             >
               <Minus className="h-4 w-4" />
             </button>
-            <span lang="en" className="min-w-8 text-center font-display text-sm font-semibold text-leaf" data-testid="product-quantity">
+            <span
+              lang="en"
+              className="min-w-8 text-center font-display text-sm font-semibold text-leaf"
+              data-testid="product-quantity"
+            >
               {quantity}
             </span>
             <button
               type="button"
               aria-label={t("addons.increase")}
               data-testid="quantity-increase"
-              onClick={() => setQuantity((current) => Math.min(99, current + 1))}
+              onClick={() =>
+                setQuantity((current) => Math.min(max, current + 1))
+              }
               className="inline-flex min-h-11 min-w-11 items-center justify-center text-leaf"
             >
               <Plus className="h-4 w-4" />
             </button>
           </div>
         </div>
+        <button
+          className="min-h-11 text-sm font-semibold text-leaf underline"
+          aria-expanded={editing}
+          onClick={() => {
+            setEditing(!editing);
+            setNote("");
+          }}
+        >
+          {t(editing ? "delivery.remove" : "delivery.add")}
+        </button>
+      </div>
+      {editing && (
+        <label className="block text-sm text-leaf">
+          {t("delivery.note")}
+          <textarea
+            className="mt-2 block w-full rounded-xl border border-leaf/30 bg-ivory p-3 text-base"
+            value={note}
+            maxLength={config.noteLimit}
+            placeholder={t("delivery.placeholder")}
+            onChange={(e) => setNote(e.target.value)}
+          />
+          <span className="block text-right">
+            {note.length}/{config.noteLimit}
+          </span>
+        </label>
+      )}
+      <section
+        className="space-y-2 rounded-2xl bg-leaf/5 p-4 text-sm text-leaf [overflow-wrap:anywhere]"
+        data-testid="summary"
+      >
+        <h2 className="font-display font-semibold">{t("delivery.summary")}</h2>
+        <p>
+          {productName} · {quantity} ×{" "}
+          {total == null ? t("menu.price_contact") : priceLabel(product.price)}
+        </p>
+        {selectedAddons.map((a) => (
+          <p key={a.id}>
+            {a.name} · {quantity} × {priceLabel(a.price)}
+          </p>
+        ))}
+        {preference && <p className="whitespace-pre-wrap">{preference}</p>}
         {total != null && (
-          <div>
-            <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-600">
-              {t("addons.total")}
-            </p>
-            <p lang="en" className="mt-0.5 font-display text-base font-semibold text-leaf" data-testid="product-detail-total">
+          <div className="flex justify-between border-t border-leaf/20 pt-2 text-base font-semibold">
+            {t("addons.total")}
+            <span aria-live="polite" data-testid="product-detail-total">
               {priceLabel(total)}
-            </p>
+            </span>
           </div>
         )}
-      </div>
-
+      </section>
+      {failed && <p role="alert">{t("delivery.error")}</p>}
       <div className="flex flex-wrap gap-3">
         {wa && (
-          <a
-            href={wa}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            disabled={checking}
+            onClick={openWhatsApp}
             data-testid="product-detail-whatsapp-btn"
             className={`${actionButton} bg-forest text-cream hover:bg-leaf hover:shadow-soft`}
           >
-            <MessageCircle className="h-4 w-4" /> {t("order.whatsapp", "Order on WhatsApp")}
-          </a>
+            <MessageCircle className="h-4 w-4" />{" "}
+            {t("order.whatsapp", "Order on WhatsApp")}
+          </button>
         )}
         <LocaleLink
           to={enquiryTo}
+          state={{ draft }}
           data-testid="product-detail-enquiry-btn"
           className={`${actionButton} ${
             wa
@@ -425,12 +559,16 @@ function OrderPanel({
               : "bg-saffron text-cream shadow-soft hover:bg-saffron-deep"
           }`}
         >
-          {t("order.enquiry", "Send an enquiry")} <ArrowRight className="h-4 w-4" />
+          {t("order.enquiry", "Send an enquiry")}{" "}
+          <ArrowRight className="h-4 w-4" />
         </LocaleLink>
       </div>
       {product.availability === "unavailable" && (
         <p className="text-sm italic text-stone-500">
-          {t("menu.unavailable", "This dish is currently unavailable — contact us to enquire when it's back.")}
+          {t(
+            "menu.unavailable",
+            "This dish is currently unavailable — contact us to enquire when it's back.",
+          )}
         </p>
       )}
     </div>

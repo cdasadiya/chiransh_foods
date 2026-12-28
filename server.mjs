@@ -3,6 +3,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateDelivery } from "./frontend/src/lib/delivery.js";
 import { validateEnquiry } from "./frontend/src/lib/enquiry.js";
 import { applySeoToHtml, isKnownPath, renderRobots, renderSitemap } from "./frontend/src/lib/seo.js";
 
@@ -174,7 +175,7 @@ function appendEnquiry(record) {
     const list = Array.isArray(items) ? items : [];
     list.push(record);
     fs.writeFileSync(enquiriesPath, JSON.stringify(list, null, 2));
-    console.log(JSON.stringify({ event: "enquiry", id: record.id, at: record.created_at, product: record.product_interest }));
+    console.log(JSON.stringify({ event: "enquiry", id: record.id, at: record.created_at }));
   });
   enquiryQueue = run.then(
     () => undefined,
@@ -237,14 +238,14 @@ async function handleApi(req, res, pathname) {
     const slug = decodeURIComponent(pathname.slice("/api/products/".length));
     const product = loadJson("products.json", []).find((item) => item.slug === slug);
     if (!product) sendJson(req, res, 404, { detail: "Product not found" }, "no-store");
-    else sendJson(req, res, 200, product, "public, max-age=60, must-revalidate");
+    else sendJson(req, res, 200, { ...product, serverTime: Date.now() }, "no-store");
     return;
   }
   if (pathname === "/api/settings" && read) {
     sendJson(req, res, 200, loadJson("settings.json", {}), "public, max-age=60, must-revalidate");
     return;
   }
-  if (pathname === "/api/enquiries" && method === "POST") {
+  if (["/api/enquiries", "/api/delivery/check"].includes(pathname) && method === "POST") {
     const contentType = String(req.headers["content-type"] || "");
     if (!contentType.toLowerCase().includes("application/json")) {
       sendJson(req, res, 415, { detail: "Expected application/json" });
@@ -254,12 +255,28 @@ async function handleApi(req, res, pathname) {
       sendJson(req, res, 403, { detail: "Cross-origin submissions are not accepted" });
       return;
     }
-    if (!allowRate(clientIp(req))) {
+    if (pathname === "/api/enquiries" && !allowRate(clientIp(req))) {
       sendJson(req, res, 429, { detail: "Too many enquiries. Please try again later." });
       return;
     }
     const body = await readBody(req);
+    const check = pathname === "/api/delivery/check";
+    const delivery = check || body?.delivery != null
+      ? validateDelivery(body?.delivery, loadJson("products.json", []))
+      : null;
+    if ((check || body?.delivery != null) && !delivery) {
+      sendJson(req, res, 422, { detail: "delivery" }, "no-store");
+      return;
+    }
+    if (check) {
+      sendJson(req, res, 200, { valid: true }, "no-store");
+      return;
+    }
     const { errors, value } = validateEnquiry(body);
+    if (delivery && value) {
+      value.delivery = delivery;
+      value.product_interest = delivery.product;
+    }
     if (errors.length) {
       sendJson(req, res, 422, { detail: errors });
       return;

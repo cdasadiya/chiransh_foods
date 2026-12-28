@@ -117,3 +117,11 @@ Contributions, issues, and feature requests are welcome! Feel free to open a pul
 
 ## 📄 License
 © 2026 Chiransh Foods · Gujarat, India. All Rights Reserved.
+
+## Delivery preferences
+
+Every product page uses the [shared delivery policy](frontend/src/lib/delivery.js).
+Customers can pick an IST window, add instructions and review a quote before
+opening WhatsApp or sending an enquiry. The kitchen must confirm availability.
+See the [configuration and release guide](reports/delivery/README.md) and
+[QA matrix and screenshots](reports/delivery/qa.md).
